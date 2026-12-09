@@ -44,13 +44,13 @@ victoriametrics_vars:
       chart:
         prometheus:
           name: prometheus-operator-crds
-          version: v28.0.1
+          version: v33.0.2
         operator:
           name: victoria-metrics-operator
         victoriametrics:
           alias: vmks
           name: victoria-metrics-k8s-stack
-          version: v0.74.1
+          version: v0.100.1
       repository:
         grafana:
           name: helm-charts

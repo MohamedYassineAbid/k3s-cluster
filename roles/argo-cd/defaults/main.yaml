@@ -111,7 +111,7 @@ argocd_vars:
         # -- Helm chart name
         name: argo-cd
         # -- Helm chart version
-        version: v9.5.2
+        version: v10.20.6
       repository:
         # -- Repository name in Helm
         name: argo-helm
@@ -241,4 +241,4 @@ argocd_vars:
       # -- Organization name
       org: argoproj
     # -- CLI version to install
-    version: v3.3.7
+    version: v3.6.4

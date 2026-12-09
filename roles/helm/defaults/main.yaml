@@ -9,7 +9,7 @@ helm_vars:
         - python3-jsonpatch
       repository:
         url: https://github.com/databus23/helm-diff
-      version: v3.15.6
+      version: v3.15.16
   release:
     helm:
       distro:
@@ -20,4 +20,4 @@ helm_vars:
         channel: stable
         key: gpgkey
         url: https://packages.buildkite.com/helm-linux/helm-debian
-      version: v3.20.0-1
+      version: v3.22.2-1

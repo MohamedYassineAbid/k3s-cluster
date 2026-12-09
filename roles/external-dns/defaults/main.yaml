@@ -4,7 +4,7 @@ externaldns_vars:
     acme:
       # -- Available options are [`production`](https://letsencrypt.org/docs/rate-limits/)
       # and [`staging`](https://letsencrypt.org/docs/staging-environment/)
-      server: staging
+      server: production
     host:
       # -- See [documentation](https://axivo.com/k3s-cluster/tutorials/handbook/externaldns/#front-ends), for details
       domain: noty.cc
@@ -13,7 +13,7 @@ externaldns_vars:
     helm:
       chart:
         name: external-dns
-        version: v1.20.0
+        version: v1.24.0
       repository:
         name: external-dns
         org: kubernetes-sigs

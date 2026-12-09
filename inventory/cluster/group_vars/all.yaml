@@ -11,7 +11,7 @@ ansible_password: !vault |
 ansible_become_password: '{{ ansible_password }}'
 global_map:
   ansible:
-    version: 2.19.0
+    version: 2.22.1
   credentials:
     argocd:
       server:

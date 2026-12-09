@@ -21,7 +21,7 @@ certmanager_vars:
     helm:
       chart:
         name: cert-manager
-        version: v1.20.2
+        version: v1.21.3
       repository:
         name: cert-manager
         org: jetstack
@@ -45,4 +45,4 @@ certmanager_vars:
     repository:
       name: cmctl
       org: cert-manager
-    version: v2.4.1
+    version: v2.6.2
