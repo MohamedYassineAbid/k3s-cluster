@@ -120,7 +120,7 @@ cilium_vars:
         mode: shared
       service:
         # -- Assign the `CiliumLoadBalancerIPPool` blocks start address
-        ip: 192.168.4.20
+        ip: 192.168.1.20
     ip_masq_agent:
       enabled: false
       non_masquerade_cidrs:
@@ -138,9 +138,10 @@ cilium_vars:
       ip_pool:
         blocks:
           # -- `CiliumLoadBalancerIPPool` blocks start address
-          start: 192.168.4.20
+          # -- These must be a free range on the VM network; exclude this range from DHCP scope on the network's DHCP server to prevent overlap with dynamically assigned IPs
+          start: 192.168.1.20
           # -- `CiliumLoadBalancerIPPool` blocks stop address
-          stop: 192.168.4.100
+          stop: 192.168.1.100
         name: cilium-ip-pool
       l2_announcement_policy:
         name: cilium-l2-announcement-policy
@@ -160,7 +161,7 @@ cilium_vars:
   release:
     cli:
       # -- See [documentation](https://axivo.com/k3s-cluster/tutorials/handbook/server/#hardware), for details
-      file: cilium-linux-arm64.tar.gz
+      file: cilium-linux-amd64.tar.gz
       repository:
         name: cilium-cli
         org: cilium
@@ -174,7 +175,7 @@ cilium_vars:
       version: v1.6.3
     hubble:
       # -- See [documentation](https://axivo.com/k3s-cluster/tutorials/handbook/server/#hardware), for details
-      file: hubble-linux-arm64.tar.gz
+      file: hubble-linux-amd64.tar.gz
       repository:
         name: hubble
         org: cilium
