@@ -35,7 +35,8 @@ longhorn_vars:
       chart:
         name: longhorn
         # -- WARNING: sequential upgrade required: 1.11 -> 1.12 -> 1.13
-        version: v1.13.0
+        # -- Step 1: upgrade to v1.12.x first, verify cluster health, then set v1.13.0
+        version: v1.12.1
       repository:
         name: longhorn
         org: longhorn
@@ -47,4 +48,4 @@ longhorn_vars:
     repository:
       name: cli
       org: longhorn
-    version: v1.13.0
+    version: v1.12.1
