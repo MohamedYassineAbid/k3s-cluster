@@ -22,6 +22,8 @@
 <p align="center">
   <a href="#architecture">Architecture</a>
   ·
+  <a href="#a-node-reboots">Scenario</a>
+  ·
   <a href="#the-stack">Stack</a>
   ·
   <a href="#playbooks">Playbooks</a>
@@ -59,30 +61,15 @@ latest versions that are compatible with each other.
 
 ## Architecture
 
-```mermaid
-flowchart TB
-    op([Operator<br>ansible-playbook]) -->|SSH| servers & agents
-    vip{{VIP 192.168.1.10:6443<br>HAProxy + Keepalived}}
-    subgraph servers [Control plane: embedded etcd]
-        apollo[apollo] ~~~ boreas[boreas] ~~~ cerus[cerus]
-    end
-    subgraph agents [Workers]
-        chaos[chaos] ~~~ crios[crios] ~~~ helios[helios] ~~~ hermes[hermes] ~~~ hypnos[hypnos]
-    end
-    vip --> servers
-    agents --> vip
-    servers --- net
-    agents --- net
-    subgraph net [Platform]
-        direction LR
-        cilium[Cilium<br>eBPF, Gateway API,<br>L2 LB 192.168.1.20-100] --- dns[CoreDNS<br>ExternalDNS] --- tls[cert-manager] --- lh[Longhorn] --- obs[VictoriaMetrics<br>VictoriaLogs<br>Grafana] --- argo[Argo CD] --- kured[Kured]
-    end
-```
+<p align="center">
+  <img src="docs/images/architecture.png" alt="K3s cluster architecture: an operator runs Ansible over SSH; five stages provision Kubernetes (HAProxy VIP 192.168.1.10, 3 K3s servers with embedded etcd, 5 agents), networking (Cilium, CoreDNS, ExternalDNS), TLS and storage (cert-manager, Longhorn), observability (Metrics Server, VictoriaMetrics, VictoriaLogs) and GitOps (Argo CD, Kured); ExternalDNS writes to Cloudflare, cert-manager uses Let's Encrypt, Argo CD syncs from GitHub; a day-2 band holds validation, upgrade, reset, vault and Renovate." width="900">
+</p>
 
 The **control plane** runs on three servers with embedded `etcd`, so it
-keeps working when one of them goes down. HAProxy and Keepalived on each node
-hold one virtual IP for the Kubernetes API. Agents and `kubectl` always talk
-to that VIP, never to a single server. The servers are tainted, so workloads
+keeps working when one of them goes down. HAProxy and Keepalived run on the
+last two servers (`boreas` as MASTER, `cerus` as BACKUP) and hold one virtual
+IP for the Kubernetes API, which HAProxy spreads over all three servers.
+Agents and `kubectl` always talk to that VIP, never to a single server. The servers are tainted, so workloads
 run on the five agents.
 
 **Cilium** replaces `kube-proxy`. It does the service load balancing in eBPF,
@@ -92,6 +79,24 @@ through the Gateway API. Hubble shows the network flows.
 Everything after the base system is a **Helm chart** that Ansible installs
 from a template (`roles/<role>/templates/values.j2`). After the install,
 Argo CD takes over application delivery.
+
+The diagram's editable source is
+[docs/images/architecture.excalidraw](docs/images/architecture.excalidraw);
+open it at excalidraw.com.
+
+## A node reboots
+
+<p align="center">
+  <img src="docs/images/scenario.png" alt="Three panels. 1: a kernel update leaves a reboot-required flag on boreas, and Kured, which checks every 15 minutes, finds it. 2: Kured takes the cluster lock, drains boreas and reboots it, one node at a time. 3: Keepalived moves the VIP 192.168.1.10 to cerus, etcd keeps quorum with 2 of 3 servers, and kubectl, the agents and Argo CD keep reaching the API on port 6443." width="900">
+</p>
+
+Ubuntu installs a kernel update on `boreas`, the server that holds the API
+VIP, and leaves `/var/run/reboot-required`. Kured checks every 15 minutes,
+takes its cluster-wide lock so no other node reboots at the same time, drains
+`boreas` and reboots it. Keepalived sees HAProxy on `boreas` stop and moves
+`192.168.1.10` to `cerus`. `apollo` and `cerus` still form an `etcd` quorum,
+2 of 3, so `kubectl`, the agents and Argo CD keep working. When `boreas`
+comes back, it rejoins and takes the VIP back (priority 200).
 
 ## The stack
 
